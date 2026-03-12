@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ug" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>维吾尔语语音合成 - Uyghur TTS</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 { text-align: center; color: #333; margin-bottom: 10px; direction: ltr; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; direction: ltr; }
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            font-size: 24px;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            resize: vertical;
+            direction: rtl;
+            line-height: 1.8;
+        }
+        textarea:focus { outline: none; border-color: #667eea; }
+        button {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102,126,234,0.4); }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .audio-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+        }
+        .audio-container.show { display: block; }
+        audio { width: 100%; margin-top: 10px; }
+        .status { text-align: center; margin-top: 15px; color: #666; direction: ltr; }
+        .examples { margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 10px; direction: ltr; }
+        .examples h3 { margin: 0 0 10px 0; font-size: 14px; color: #666; }
+        .example-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            direction: rtl;
+        }
+        .example-btn:hover { background: #667eea; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>维吾尔语语音合成</h1>
+        <p class="subtitle">Uyghur Text-to-Speech</p>
+        <textarea id="text" placeholder="بۇ يەرگە ئۇيغۇرچە تېكىست يېزىڭ..."></textarea>
+        <div class="examples">
+            <h3>示例文本 (点击填入):</h3>
+            <span class="example-btn" onclick="document.getElementById('text').value='ياخشىمۇسىز'">ياخشىمۇسىز</span>
+            <span class="example-btn" onclick="document.getElementById('text').value='مىنىڭ ئاپام چىرايلىق'">مىنىڭ ئاپام چىرايلىق</span>
+            <span class="example-btn" onclick="document.getElementById('text').value='بۈگۈن ھاۋا ناھايىتى ياخشى'">بۈگۈن ھاۋا ناھايىتى ياخشى</span>
+        </div>
+        <button id="btn" onclick="generate()">生成语音 / Generate</button>
+        <div id="audioBox" class="audio-container">
+            <strong>生成的语音:</strong>
+            <audio id="audio" controls></audio>
+        </div>
+        <div id="status" class="status"></div>
+    </div>
+    <script>
+        async function generate() {
+            const text = document.getElementById('text').value.trim();
+            if (!text) { alert('请输入文本'); return; }
+            const btn = document.getElementById('btn');
+            const status = document.getElementById('status');
+            btn.disabled = true;
+            btn.textContent = '生成中...';
+            status.textContent = '正在生成语音，请稍候...';
+            document.getElementById('audioBox').classList.remove('show');
+            try {
+                const resp = await fetch('/tts', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text: text})
+                });
+                if (!resp.ok) throw new Error('生成失败');
+                const blob = await resp.blob();
+                const url = URL.createObjectURL(blob);
+                document.getElementById('audio').src = url;
+                document.getElementById('audioBox').classList.add('show');
+                document.getElementById('audio').play();
+                status.textContent = '生成成功！';
+            } catch (e) {
+                status.textContent = '错误: ' + e.message;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '生成语音 / Generate';
+            }
+        }
+    </script>
+</body>
+</html>

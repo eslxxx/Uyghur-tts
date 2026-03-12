@@ -1,0 +1,7 @@
+torch>=2.0.0
+scipy
+librosa
+numpy
+Cython
+flask
+flask-cors
